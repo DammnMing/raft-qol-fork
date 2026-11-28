@@ -32,15 +32,15 @@ namespace RaftQoL.Features.Hud
             var eat = item.settings_consumeable;
             if (food.Value && eat != null && (eat.HungerYield != 0f || eat.ThirstYield != 0f))
             {
-                if (eat.HungerYield != 0f) parts.Add($"Food {Number(eat.HungerYield)}{Bonus(eat.BonusHungerYield)}");
-                if (eat.ThirstYield != 0f) parts.Add($"Water {Number(eat.ThirstYield)}{Bonus(eat.BonusThirstYield)}");
-                if (eat.IsRaw) parts.Add("raw");
+                if (eat.HungerYield != 0f) parts.Add(Locale.F("tooltip.food", "Food {0}{1}", Number(eat.HungerYield), Bonus(eat.BonusHungerYield)));
+                if (eat.ThirstYield != 0f) parts.Add(Locale.F("tooltip.water", "Water {0}{1}", Number(eat.ThirstYield), Bonus(eat.BonusThirstYield)));
+                if (eat.IsRaw) parts.Add(Locale.T("tooltip.raw", "raw"));
             }
             if (durability.Value && item.MaxUses > 1 && !item.settings_Inventory.Stackable)
-                parts.Add($"Durability {item.MaxUses}");
+                parts.Add(Locale.F("tooltip.durability", "Durability {0}", item.MaxUses));
             var cook = item.settings_cookable;
             if (cooking.Value && cook != null && cook.CookingResult?.item != null)
-                parts.Add($"Cooks into {cook.CookingResult.item.settings_Inventory.DisplayName} ({cook.CookingTime:0}s)");
+                parts.Add(Locale.F("tooltip.cooks_into", "Cooks into {0} ({1}s)", cook.CookingResult.item.settings_Inventory.DisplayName, cook.CookingTime.ToString("0")));
             return parts.Count == 0 ? null : string.Join("  ·  ", parts);
         }
 

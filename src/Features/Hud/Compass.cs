@@ -57,7 +57,8 @@ namespace RaftQoL.Features.Hud
                 return;
             }
             float yaw = Mathf.Repeat(camera.transform.eulerAngles.y, 360f);
-            heading.Value = $"{Points[Mathf.RoundToInt(yaw / 45f) % 8]}  {yaw:0}°";
+            string pt = Points[Mathf.RoundToInt(yaw / 45f) % 8];
+            heading.Value = $"{Locale.T("compass.dir." + pt, pt)}  {yaw:0}°";
             marker.Value = RaftMarker(camera.transform);
             destination.Value = ReceiverDestination(camera.transform);
         }
@@ -75,7 +76,8 @@ namespace RaftQoL.Features.Hud
                 var points = chunks.GetChunkPointsFromPointType(type);
                 if (points == null || points.Count == 0) continue;
                 var target = points[0].worldPosition;
-                return $"{Pretty(type.ToString())}  {Horizontal(target - view.position).magnitude:0} m  {Direction(view, target)}";
+                string landmark = Locale.T("landmark." + type, Pretty(type.ToString()));
+                return Locale.F("compass.dest", "{0}  {1} m  {2}", landmark, Mathf.RoundToInt(Horizontal(target - view.position).magnitude), Direction(view, target));
             }
             return "";
         }
@@ -85,9 +87,10 @@ namespace RaftQoL.Features.Hud
         private static string Direction(Transform view, Vector3 target)
         {
             float angle = Vector3.SignedAngle(Horizontal(view.forward), Horizontal(target - view.position), Vector3.up);
-            return Mathf.Abs(angle) < 15f ? "ahead"
-                : Mathf.Abs(angle) > 165f ? "behind"
-                : $"{Mathf.Abs(angle):0}° {(angle < 0f ? "left" : "right")}";
+            if (Mathf.Abs(angle) < 15f) return Locale.T("compass.ahead", "ahead");
+            if (Mathf.Abs(angle) > 165f) return Locale.T("compass.behind", "behind");
+            string side = angle < 0f ? Locale.T("compass.left", "left") : Locale.T("compass.right", "right");
+            return Locale.F("compass.angle", "{0}° {1}", Mathf.RoundToInt(Mathf.Abs(angle)), side);
         }
 
         // "Landmark_RadioTower" -> "Radio Tower"
@@ -125,7 +128,7 @@ namespace RaftQoL.Features.Hud
             if (best == float.MaxValue || distance < awayDistance.Value) return "";
 
             string direction = Direction(view, nearest);
-            return $"Raft  {distance:0} m  {direction}";
+            return Locale.F("compass.raft", "Raft  {0} m  {1}", Mathf.RoundToInt(distance), direction);
         }
     }
 }

@@ -123,7 +123,8 @@ namespace RaftQoL.Ui
             var rect = text.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
             text.alignment = anchor.x < 0.34f ? TextAnchor.MiddleLeft : anchor.x > 0.66f ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter;
-            if (text.font != Hud.Font) text.font = Hud.Font;
+            var targetFont = Core.Locale.EnsureCjkFont(Hud.Font);
+            if (text.font != targetFont) text.font = targetFont;
         }
 
         private void Create()

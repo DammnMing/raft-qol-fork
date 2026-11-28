@@ -19,6 +19,7 @@ namespace RaftQoL
             try
             {
                 ModConfig = new ConfigFile(configPath, saveOnInit: true, Name, Guid, Version);
+                Locale.Bind(ModConfig);
                 Presets.Bind(ModConfig);
                 Feature.DiscoverAll(ModConfig);
                 Runtime.Install(ModConfig, createNow: true);
@@ -39,6 +40,7 @@ namespace RaftQoL
             Ui.SettingsTab.Remove();
             Ui.Hud.Remove();
             Ui.Toast.Remove();
+            Locale.Shutdown();
             Log.LogInfo($"{Name} unloaded");
         }
     }

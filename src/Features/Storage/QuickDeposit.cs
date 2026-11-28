@@ -37,7 +37,7 @@ namespace RaftQoL.Features.Storage
             if (!Game.Pressed(key)) return;
             if (!Raft_Network.IsHost)
             {
-                Toast.Show("Quick deposit works only when you host the world");
+                Toast.Show(Locale.T("toast.deposit.host_only", "Quick deposit works only when you host the world"));
                 return;
             }
             Deposit();
@@ -82,7 +82,9 @@ namespace RaftQoL.Features.Storage
             NearbyChests.InvalidateCache();
             if (moved > 0) inventory.hotbar.ReselectCurrentSlot();
             if (showToast.Value)
-                Toast.Show(moved > 0 ? $"Deposited {moved} items into {chests} {(chests == 1 ? "chest" : "chests")}" : "Nothing to deposit nearby");
+                Toast.Show(moved > 0
+                    ? Locale.F("toast.deposit.done", "Deposited {0} items into {1} {2}", moved, chests, chests == 1 ? "chest" : "chests")
+                    : Locale.T("toast.deposit.none", "Nothing to deposit nearby"));
         }
 
         // Plain stackable resources only: never tools, weapons, equipment or anything with durability.

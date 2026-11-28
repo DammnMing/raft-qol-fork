@@ -43,20 +43,22 @@ namespace RaftQoL.Features.Raft
         internal static void ToggleEngines()
         {
             var engines = RaftVelocityManager.Motors.Where(m => m != null).ToList();
-            if (engines.Count == 0) { Toast.Show("No engines on this raft"); return; }
+            if (engines.Count == 0) { Toast.Show(Locale.T("toast.engines.none", "No engines on this raft")); return; }
             bool turnOn = engines.Any(m => !m.engineSwitchOn);
             foreach (var engine in engines.Where(m => m.engineSwitchOn != turnOn))
                 engine.OnButtonPressed_ToggleEngine();
-            Toast.Show($"{engines.Count} {Plural(engines.Count, "engine")} {(turnOn ? "on" : "off")}");
+            Toast.Show(turnOn
+                ? Locale.F("toast.engines.on", "{0} {1} on", engines.Count, Plural(engines.Count, "engine"))
+                : Locale.F("toast.engines.off", "{0} {1} off", engines.Count, Plural(engines.Count, "engine")));
         }
 
         internal static void ReverseEngines()
         {
             var engines = RaftVelocityManager.Motors.Where(m => m != null).ToList();
-            if (engines.Count == 0) { Toast.Show("No engines on this raft"); return; }
+            if (engines.Count == 0) { Toast.Show(Locale.T("toast.engines.none", "No engines on this raft")); return; }
             foreach (var engine in engines)
                 engine.OnButtonPressed_ChangeDirection();
-            Toast.Show($"{engines.Count} {Plural(engines.Count, "engine")} reversed");
+            Toast.Show(Locale.F("toast.engines.reversed", "{0} {1} reversed", engines.Count, Plural(engines.Count, "engine")));
         }
 
         // Anchors driven by an Engine Controls block follow that block (Anchor_Stationary.Update), so they are left to it.
@@ -65,7 +67,7 @@ namespace RaftQoL.Features.Raft
             var anchors = Object.FindObjectsOfType<Anchor_Stationary>()
                 .Where(a => a.hasBeenPlaced && !(a.remoteControlled && EngineControls.AllEngineControls.Count > 0))
                 .ToList();
-            if (anchors.Count == 0) { Toast.Show("No anchors to control"); return; }
+            if (anchors.Count == 0) { Toast.Show(Locale.T("toast.anchors.none", "No anchors to control")); return; }
             bool raise = anchors.Any(a => a.AtBottom);
             int moved = 0;
             foreach (var anchor in anchors.Where(a => a.CanUse && a.AtBottom == raise))
@@ -83,13 +85,20 @@ namespace RaftQoL.Features.Raft
                 }
                 moved++;
             }
-            Toast.Show(moved == 0 ? "Anchors are busy" : $"{(raise ? "Raising" : "Dropping")} {moved} {Plural(moved, "anchor")}");
+            if (moved == 0)
+            {
+                Toast.Show(Locale.T("toast.anchors.busy", "Anchors are busy"));
+                return;
+            }
+            Toast.Show(raise
+                ? Locale.F("toast.anchors.raising", "Raising {0} {1}", moved, Plural(moved, "anchor"))
+                : Locale.F("toast.anchors.dropping", "Dropping {0} {1}", moved, Plural(moved, "anchor")));
         }
 
         internal static void ToggleSails()
         {
             var sails = Sail.AllSails.Where(s => s != null).ToList();
-            if (sails.Count == 0) { Toast.Show("No sails on this raft"); return; }
+            if (sails.Count == 0) { Toast.Show(Locale.T("toast.sails.none", "No sails on this raft")); return; }
             bool open = sails.Any(s => !s.open);
             foreach (var sail in sails.Where(s => s.open != open))
             {
@@ -106,7 +115,9 @@ namespace RaftQoL.Features.Raft
                     sail.network.SendP2P(sail.network.HostID, message, EP2PSend.k_EP2PSendReliable, NetworkChannel.Channel_Game);
                 }
             }
-            Toast.Show($"{sails.Count} {Plural(sails.Count, "sail")} {(open ? "opened" : "closed")}");
+            Toast.Show(open
+                ? Locale.F("toast.sails.opened", "{0} {1} opened", sails.Count, Plural(sails.Count, "sail"))
+                : Locale.F("toast.sails.closed", "{0} {1} closed", sails.Count, Plural(sails.Count, "sail")));
         }
 
         private static string Plural(int n, string word) => n == 1 ? word : word + "s";

@@ -47,13 +47,14 @@ namespace RaftQoL.Features.Hud
                 parts.Add($"{TankName(tank.tankFiltrationType)} {tank.CurrentTankAmount:0.#}/{tank.maxCapacity:0}");
 
             foreach (var battery in root.GetComponentsInChildren<Battery>().Where(b => !b.BatterySlotIsEmpty))
-                parts.Add($"Battery {battery.NormalizedBatteryLeft * 100f:0}%");
+                parts.Add(Locale.F("lookat.battery", "Battery {0}%", Mathf.RoundToInt(battery.NormalizedBatteryLeft * 100f)));
 
             var fuel = root.GetComponentInChildren<Fuel>();
             if (fuel != null && fuel.MaxFuel > 0)
             {
                 float seconds = fuel.GetBurnSecondsLeft();
-                parts.Add($"Fuel {fuel.fuelCount}/{fuel.MaxFuel}" + (seconds > 0f ? $" ({Clock(seconds)} left)" : ""));
+                string baseFuel = Locale.F("lookat.fuel", "Fuel {0}/{1}", fuel.fuelCount, fuel.MaxFuel);
+                parts.Add(seconds > 0f ? baseFuel + Locale.F("lookat.fuel_left", " ({0} left)", Clock(seconds)) : baseFuel);
             }
 
             var cooking = root.GetComponentsInChildren<CookingSlot>()
@@ -63,16 +64,27 @@ namespace RaftQoL.Features.Hud
             {
                 int done = cooking.Count(s => s.IsComplete);
                 var busy = cooking.Where(s => !s.IsComplete).ToList();
-                parts.Add(busy.Count > 0
-                    ? $"Cooking: {Clock(busy.Max(s => s.CookingTimeLeft))} left" + (done > 0 ? $", {done} done" : "")
-                    : $"{done} done");
+                if (busy.Count > 0)
+                {
+                    string left = Clock(busy.Max(s => s.CookingTimeLeft));
+                    parts.Add(done > 0
+                        ? Locale.F("lookat.cooking_left_done", "Cooking: {0} left, {1} done", left, done)
+                        : Locale.F("lookat.cooking_left", "Cooking: {0} left", left));
+                }
+                else
+                {
+                    parts.Add(Locale.F("lookat.cooking_done", "{0} done", done));
+                }
             }
 
             var storage = root.GetComponent<Storage_Small>();
             if (storage != null && !(storage.GetInventoryReference() is Inventory_Trashcan))
             {
                 var slots = storage.GetInventoryReference().allSlots;
-                parts.Add($"{slots.Count(s => !s.IsEmpty)}/{slots.Count} slots used" + (storage.IsOpen ? " (open)" : ""));
+                int used = slots.Count(s => !s.IsEmpty);
+                parts.Add(storage.IsOpen
+                    ? Locale.F("lookat.slots_open", "{0}/{1} slots used (open)", used, slots.Count)
+                    : Locale.F("lookat.slots", "{0}/{1} slots used", used, slots.Count));
             }
 
             return string.Join("   ", parts);
@@ -82,15 +94,17 @@ namespace RaftQoL.Features.Hud
         {
             switch (type)
             {
-                case FuelValue_FiltrationType.FV_WATERTANK: return "Water";
-                case FuelValue_FiltrationType.FV_MOTORTANK: return "Fuel";
-                case FuelValue_FiltrationType.FV_FUELTANK: return "Fuel";
-                case FuelValue_FiltrationType.FV_COMPOSTHONEYTANK: return "Honey";
-                case FuelValue_FiltrationType.FV_COMPOSTCOMPOSTTANK: return "Compost";
-                default: return "Tank";
+                case FuelValue_FiltrationType.FV_WATERTANK: return Locale.T("lookat.tank.water", "Water");
+                case FuelValue_FiltrationType.FV_MOTORTANK: return Locale.T("lookat.tank.fuel", "Fuel");
+                case FuelValue_FiltrationType.FV_FUELTANK: return Locale.T("lookat.tank.fuel", "Fuel");
+                case FuelValue_FiltrationType.FV_COMPOSTHONEYTANK: return Locale.T("lookat.tank.honey", "Honey");
+                case FuelValue_FiltrationType.FV_COMPOSTCOMPOSTTANK: return Locale.T("lookat.tank.compost", "Compost");
+                default: return Locale.T("lookat.tank.other", "Tank");
             }
         }
 
-        private static string Clock(float seconds) => seconds >= 60f ? $"{(int)seconds / 60}:{(int)seconds % 60:00}" : $"{Mathf.CeilToInt(seconds)}s";
+        private static string Clock(float seconds) => seconds >= 60f
+            ? $"{(int)seconds / 60}:{(int)seconds % 60:00}"
+            : Locale.F("lookat.seconds", "{0}s", Mathf.CeilToInt(seconds));
     }
 }

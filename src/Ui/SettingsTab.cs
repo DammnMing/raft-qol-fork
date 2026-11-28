@@ -141,13 +141,14 @@ namespace RaftQoL.Ui
 
             private void AddRows()
             {
-                AddDropdown("Preset", Presets.Active, indent: false);
+                AddDropdown(() => Locale.SettingLabel("General", "Language"), Locale.Setting, indent: false, "Dropdown Language");
+                AddDropdown(() => Locale.SettingLabel("General", "Preset"), Presets.Active, indent: false, "Dropdown Preset");
                 foreach (var module in Feature.All.GroupBy(f => f.Module))
                 {
                     AddHeader(module.Key);
                     foreach (var feature in module)
                     {
-                        AddToggle(feature.Name, feature.Enabled, indent: false);
+                        AddToggle(() => Locale.FeatureName(feature), feature.Enabled, indent: false, "Toggle " + feature.Name);
                         foreach (var entry in Plugin.ModConfig.Where(e => e.Key.Section == feature.Section && e.Value != feature.Enabled))
                             AddSetting(entry.Value);
                     }
@@ -156,56 +157,62 @@ namespace RaftQoL.Ui
 
             private void AddSetting(ConfigEntryBase entry)
             {
-                string label = entry.Definition.Key;
+                string key = entry.Definition.Key;
+                string section = entry.Definition.Section;
+                Func<string> getLabel = () => Locale.SettingLabel(section, key);
                 switch (entry)
                 {
                     case ConfigEntry<bool> b:
-                        AddToggle(label, b, indent: true);
+                        AddToggle(getLabel, b, indent: true, "Toggle " + key);
                         break;
                     case ConfigEntry<KeyboardShortcut> k:
-                        AddKeybind(label, k);
+                        AddKeybind(getLabel, k, key);
                         break;
                     case ConfigEntry<int> _ when entry.Description.AcceptableValues != null:
                     case ConfigEntry<float> _ when entry.Description.AcceptableValues != null:
-                        AddSlider(label, entry);
+                        AddSlider(getLabel, entry, key);
                         break;
                     default:
                         if (entry.SettingType.IsEnum)
-                            AddDropdown(label, entry, indent: true);
+                            AddDropdown(getLabel, entry, indent: true, "Dropdown " + key);
                         else
-                            Plugin.Log.LogWarning($"No settings row for [{entry.Definition.Section}] {label} ({entry.SettingType.Name}); edit it in raft-qol.cfg");
+                            Plugin.Log.LogWarning($"No settings row for [{section}] {key} ({entry.SettingType.Name}); edit it in raft-qol.cfg");
                         break;
                 }
             }
 
-            private GameObject Row(GameObject template, string name, string labelPath, string label)
+            private GameObject Row(GameObject template, string name, string labelPath, Func<string> getLabel)
             {
                 var row = Object.Instantiate(template, content, false);
                 row.name = name;
-                SetLabel(row.transform.Find(labelPath).GetComponent<Text>(), label);
+                var labelText = row.transform.Find(labelPath).GetComponent<Text>();
+                Action relocalize = () => SetLabel(labelText, getLabel());
+                relocalize();
+                box.Relocalizes.Add(relocalize);
                 return row;
             }
 
             private void AddHeader(string title)
             {
-                var row = Row(toggleTemplate, "Header " + title, "Text", title.ToUpperInvariant());
+                var row = Row(toggleTemplate, "Header " + title, "Text",
+                    () => Locale.IsChinese ? Locale.Module(title) : title.ToUpperInvariant());
                 row.transform.Find("Toggle").gameObject.SetActive(false);
                 var image = row.GetComponent<Image>();
                 image.color = new Color(image.color.r * 0.6f, image.color.g * 0.6f, image.color.b * 0.6f, image.color.a);
             }
 
-            private void AddToggle(string label, ConfigEntry<bool> entry, bool indent)
+            private void AddToggle(Func<string> getLabel, ConfigEntry<bool> entry, bool indent, string rowName)
             {
-                var row = Row(toggleTemplate, "Toggle " + label, "Text", Indent(label, indent));
+                var row = Row(toggleTemplate, rowName, "Text", () => Indent(getLabel(), indent));
                 var toggle = row.transform.Find("Toggle").GetComponent<Toggle>();
                 toggle.onValueChanged = new Toggle.ToggleEvent();
                 Track(toggle, () => toggle.SetIsOnWithoutNotify(entry.Value), entry);
                 toggle.onValueChanged.AddListener(v => entry.Value = v);
             }
 
-            private void AddSlider(string label, ConfigEntryBase entry)
+            private void AddSlider(Func<string> getLabel, ConfigEntryBase entry, string key)
             {
-                var row = Row(sliderTemplate, "Slider " + label, "Text", Indent(label, true));
+                var row = Row(sliderTemplate, "Slider " + key, "Text", () => Indent(getLabel(), true));
                 var uiSlider = row.GetComponent<UISlider>();
                 var slider = uiSlider.Slider;
                 slider.onValueChanged = new Slider.SliderEvent();
@@ -221,27 +228,43 @@ namespace RaftQoL.Ui
                 slider.onValueChanged.AddListener(v => entry.BoxedValue = whole ? Mathf.RoundToInt(v) : (object)(float)Math.Round(v, 2));
             }
 
-            private void AddDropdown(string label, ConfigEntryBase entry, bool indent)
+            private void AddDropdown(Func<string> getLabel, ConfigEntryBase entry, bool indent, string rowName)
             {
-                var row = Row(dropdownTemplate, "Dropdown " + label, "Text", Indent(label, indent));
+                var row = Row(dropdownTemplate, rowName, "Text", () => Indent(getLabel(), indent));
                 foreach (var c in row.GetComponentsInChildren<LocalizeDropdownSemih>(true)) Object.DestroyImmediate(c);
                 foreach (var c in row.GetComponentsInChildren<SetLanguageDropdown>(true)) Object.DestroyImmediate(c);
                 var dropdown = row.GetComponentInChildren<Dropdown>(true);
                 dropdown.onValueChanged = new Dropdown.DropdownEvent();
                 var values = Enum.GetValues(entry.SettingType).Cast<object>().ToList();
                 dropdown.ClearOptions();
-                dropdown.AddOptions(values.Select(v => Pretty(v.ToString())).ToList());
+                dropdown.AddOptions(values.Select(v => Locale.EnumOption(entry.SettingType, v.ToString(), Pretty(v.ToString()))).ToList());
+                Action relocalizeOptions = () =>
+                {
+                    if (dropdown.captionText != null) dropdown.captionText.font = Locale.EnsureCjkFont(dropdown.captionText.font);
+                    if (dropdown.itemText != null) dropdown.itemText.font = Locale.EnsureCjkFont(dropdown.itemText.font);
+                    for (int i = 0; i < values.Count && i < dropdown.options.Count; i++)
+                        dropdown.options[i].text = Locale.EnumOption(entry.SettingType, values[i].ToString(), Pretty(values[i].ToString()));
+                    dropdown.RefreshShownValue();
+                };
+                relocalizeOptions();
+                box.Relocalizes.Add(relocalizeOptions);
                 Track(dropdown, () => dropdown.SetValueWithoutNotify(values.IndexOf(entry.BoxedValue)), entry);
                 dropdown.onValueChanged.AddListener(i => entry.BoxedValue = values[i]);
             }
 
-            private void AddKeybind(string label, ConfigEntry<KeyboardShortcut> entry)
+            private void AddKeybind(Func<string> getLabel, ConfigEntry<KeyboardShortcut> entry, string key)
             {
                 var modifiers = entry.Value.Modifiers.ToArray();
-                string suffix = modifiers.Length > 0 ? $" ({string.Join(" + ", modifiers.Select(m => Pretty(m.ToString())))} +)" : "";
-                var row = Row(keybindTemplate, "Keybind " + label, "BG Image/Identifier", Indent(label + suffix, true));
+                Func<string> fullLabel = () =>
+                {
+                    string suffix = modifiers.Length > 0
+                        ? $" ({string.Join(" + ", modifiers.Select(m => Locale.Modifier(m, Pretty(m.ToString()))))} +)"
+                        : "";
+                    return Indent(getLabel() + suffix, true);
+                };
+                var row = Row(keybindTemplate, "Keybind " + key, "BG Image/Identifier", fullLabel);
                 var keybind = row.GetComponent<KeybindInterface>();
-                keybind.identifier = "raft-qol." + label;
+                keybind.identifier = "raft-qol." + key;
                 keybind.Initialize(settings.controls.colorblock);
                 keybind.altKey.button.gameObject.SetActive(false);
                 Action refresh = () => keybind.Set(new Keybind(keybind.identifier, entry.Value.MainKey));
@@ -310,7 +333,9 @@ namespace RaftQoL.Ui
                 tabButton.tabIndex = TabIndex;
                 tabButton.tab = panel;
                 tabButton.tabConsole = null;
-                SetLabel(tabButton.text, "QoL");
+                Action relocalizeTab = () => SetLabel(tabButton.text, Locale.T("ui.tab", "QoL"));
+                relocalizeTab();
+                box.Relocalizes.Add(relocalizeTab);
                 tabButton.OnPointerExit(forceExit: true);
                 addedButton = button;
                 // Five fixed-width buttons overflow the strip; let the layout share the width instead (~108 px each).
@@ -328,6 +353,7 @@ namespace RaftQoL.Ui
             {
                 var localize = text.GetComponent<Localize>();
                 if (localize != null) localize.SetTerm("-");
+                text.font = Locale.EnsureCjkFont(text.font);
                 text.text = label;
             }
 
@@ -358,9 +384,14 @@ namespace RaftQoL.Ui
     internal class QoLSettingsBox : OptionsMenuBox
     {
         internal readonly List<Action> Refreshes = new List<Action>();
+        internal readonly List<Action> Relocalizes = new List<Action>();
         internal readonly List<Action> Polls = new List<Action>();
         internal Selectable First;
         private readonly Dictionary<ConfigEntryBase, List<Action>> watched = new Dictionary<ConfigEntryBase, List<Action>>();
+
+        private void Awake() => Locale.Changed += RelocalizeAll;
+
+        private void OnDestroy() => Locale.Changed -= RelocalizeAll;
 
         internal void Watch(ConfigEntryBase entry, Action refresh)
         {
@@ -383,6 +414,7 @@ namespace RaftQoL.Ui
         // Replaces OptionsMenuBox.OnEnable (Unity calls the most derived one).
         private new void OnEnable()
         {
+            RelocalizeAll();
             RefreshAll();
             SetFocus(SimpleMonoBehaviourSingleton<CustomInputConfig>.Instance.Gamepad);
         }
@@ -406,6 +438,11 @@ namespace RaftQoL.Ui
         private void RefreshAll()
         {
             foreach (var refresh in Refreshes) refresh();
+        }
+
+        private void RelocalizeAll()
+        {
+            foreach (var relocalize in Relocalizes) relocalize();
         }
     }
 }

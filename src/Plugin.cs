@@ -13,6 +13,7 @@ namespace RaftQoL
         {
             Log = Logger;
             ModConfig = Config;
+            Locale.Bind(Config);
             Presets.Bind(Config);
             Feature.DiscoverAll(Config);
             Runtime.Install(Config);

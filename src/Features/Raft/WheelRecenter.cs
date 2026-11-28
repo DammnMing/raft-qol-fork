@@ -48,7 +48,9 @@ namespace RaftQoL.Features.Raft
             if (Game.Pressed(lockKey))
             {
                 locked = !locked;
-                Toast.Show(locked ? "Steering wheel locked" : "Steering wheel recenters");
+                Toast.Show(locked
+                    ? Locale.T("toast.wheel.locked", "Steering wheel locked")
+                    : Locale.T("toast.wheel.recenter", "Steering wheel recenters"));
             }
             if (!Raft_Network.IsHost || locked || !Game.InWorld) return;
 
