@@ -96,3 +96,12 @@ dotnet build "rml/RaftQoL.Rml.csproj" -c Release -p:RaftGame="C:\Program Files (
 - 采用 **Conventional Commits** 格式，使用简体中文，首行不超过 50 字：`feat(scope): ...` / `fix(scope): ...` / `perf(scope): ...` / `docs(scope): ...` / `chore(scope): ...`。
 - 仅基于 `git diff --cached` 暂存改动撰写提交信息。
 - `releases/` 已在 `.gitignore` 中忽略，禁止强制提交二进制构建产物到 Git 仓库。
+
+---
+
+## 8. 工作日志规范
+
+遵循工作区规则 [../../AGENTS.md](../../AGENTS.md)：
+- **开工必读、完工必写**：读写 [../../worklog/WORKLOG.md](../../worklog/WORKLOG.md)。
+- **倒序增量**：新条目插入在最前面（新在前、旧在后）。
+- **精简与引用**：单条日志严格控制在 **300 字以内**，只标注具体事项，其他具体信息仅使用引用链接，不得展开赘述。
