@@ -20,6 +20,7 @@ namespace RaftQoL.Core.Locales
             { "module.Inventory", "背包与物品" },
             { "module.Raft", "木筏操控" },
             { "module.Storage", "箱子与存储" },
+            { "module.Survival", "生存状态" },
             { "module.Dev", "开发调试" },
 
             // Enum Options
@@ -34,6 +35,9 @@ namespace RaftQoL.Core.Locales
             { "enum.DurabilityTier.Default", "默认 (1x)" },
             { "enum.DurabilityTier.Double", "2 倍耐久" },
             { "enum.DurabilityTier.Triple", "3 倍耐久" },
+            { "enum.DrainTier.Default", "默认 (1x)" },
+            { "enum.DrainTier.Slower15x", "减缓 1.5 倍" },
+            { "enum.DrainTier.Slower2x", "减缓 2 倍" },
 
             // Keybind Modifiers
             { "modifier.LeftShift", "左Shift" },
@@ -115,6 +119,10 @@ namespace RaftQoL.Core.Locales
             { "feature.Durability.name", "装备与工具耐久" },
             { "setting.Inventory.Durability.Equipment durability", "装备耐久挡位" },
             { "setting.Inventory.Durability.Tool durability", "工具耐久挡位" },
+
+            // Survival
+            { "feature.SurvivalDrain.name", "饥饿与口渴消耗减缓" },
+            { "setting.Survival.SurvivalDrain.Hunger & thirst drain", "饥饿与口渴消耗挡位" },
 
             // Raft
             { "feature.RaftControls.name", "木筏快捷操控" },

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.4, 2026-11-29
+
+### Added
+- **Slower hunger & thirst (`Survival.SurvivalDrain`):** added a shared drain tier setting (`Default` 1x / `Slower15x` 1.5x slower / `Slower2x` 2x slower) for hunger and thirst depletion (including bonus bars), off in Vanilla+ and set to 1.5x slower by default in Relaxed.
+
 ## 0.1.3, 2026-11-29
 
 ### Added

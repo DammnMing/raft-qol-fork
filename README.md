@@ -12,10 +12,11 @@
 > - 新增国际化（i18n）框架与简体中文汉化，默认跟随 Raft 游戏语言，并支持在游戏内 **QoL** 设置页顶部手动切换语言（跟随游戏 / English / 简体中文）。
 > - 新增联机「队友位置标记」功能（屏幕追踪悬浮标 + 视野外边缘方向箭头 + 实时距离，纯本地显示，支持在 **QoL** 设置页调节）。
 > - 新增「装备与工具耐久」功能（装备 / 工具与电池分开设置 1x / 2x / 3x 耐久挡位，并修复钩子空抛、铲子空挖误扣耐久）。
+> - 新增「饥饿与口渴消耗减缓」功能（支持默认 1x / 减缓 1.5 倍 / 减缓 2 倍，含额外加成条）。
 
 A fan-made quality-of-life mod for [Raft](https://store.steampowered.com/app/648800/Raft/). It makes everyday survival less tedious and leaves the game's balance and feel alone. Every feature can be switched on or off.
 
-> **Status: 0.1.3 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
+> **Status: 0.1.4 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
 
 ## Requirements
 - Raft 1.1 (Steam). Developed against build 22312909. A game update can break the mod until it is patched.
@@ -65,6 +66,7 @@ Use one loader at a time: RML's launcher removes BepInEx's `winhttp.dll` and `do
 | Full refund | Removing built blocks gives back all materials (adjustable), foundation armor included | Relaxed | | Anyone |
 | Faster hook | The hook reels in and grabs debris twice as fast (adjustable) | Relaxed | | Anyone |
 | Equipment & tool durability | Separate 1x / 2x / 3x durability tiers for equipment and tools/weapons/batteries, plus no durability loss on empty hook or shovel swings | Relaxed | | Anyone (Host for machine batteries) |
+| Slower hunger & thirst | Slow down hunger and thirst drain (including bonus bars) by 1.5x or 2x | Relaxed | | Anyone |
 | Stacking sails, stronger engines | Extra open sails add speed; engines can move more foundations | Relaxed | | Host |
 
 Every key can be changed in the QoL tab. Keys do nothing while a menu or the chat is open.
