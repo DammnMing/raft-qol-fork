@@ -2,6 +2,15 @@
 
 # Raft QoL
 
+> **二次开发说明 / Fork Notice**
+>
+> 本仓库（[DammnMing/raft-qol-fork](https://github.com/DammnMing/raft-qol-fork)）是基于原作者 [red-socket/raft-qol](https://github.com/red-socket/raft-qol) 进行的二次开发（Fork）版本，遵循原项目的 [GNU GPL v3.0](LICENSE) 开源协议。
+>
+> This repository is a fork and derivative work based on [red-socket/raft-qol](https://github.com/red-socket/raft-qol) by `red-socket`, licensed under [GNU GPL v3.0](LICENSE).
+>
+> **本分支新增内容 / Changes in this fork：**
+> - 新增国际化（i18n）框架与简体中文汉化，默认跟随 Raft 游戏语言，并支持在游戏内 **QoL** 设置页顶部手动切换语言（跟随游戏 / English / 简体中文）。
+
 A fan-made quality-of-life mod for [Raft](https://store.steampowered.com/app/648800/Raft/). It makes everyday survival less tedious and leaves the game's balance and feel alone. Every feature can be switched on or off.
 
 > **Status: 0.1.1 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
@@ -59,7 +68,7 @@ Every key can be changed in the QoL tab. Keys do nothing while a menu or the cha
 ## Known limitations
 - **Multiplayer is untested.** The mod only sends the game's own network messages, so players without it should be able to join, but nobody has tried it yet. Features marked "Host" do nothing when you join someone else's world.
 - **Gamepad** controls and the Chinese, Japanese, Korean and Russian fonts in the QoL tab have not been tested.
-- Settings and labels are in English only.
+- Settings and labels currently support English and Simplified Chinese (auto-follows the game language by default, and can be switched in the QoL tab).
 - **RML:** after replacing the `.rmod` while Raft is running, restart the game. Unloading and loading again keeps using the version the game started with.
 - Removing the mod leaves your worlds loadable in the unmodded game: the mod adds nothing to save files.
 
