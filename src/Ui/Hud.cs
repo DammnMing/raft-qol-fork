@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace RaftQoL.Ui
         private static Canvas canvas;
         private static Font font;
         private static readonly List<HudText> elements = new List<HudText>();
+        private static readonly List<Action> overlays = new List<Action>();
 
         internal static Canvas Canvas
         {
@@ -54,6 +56,7 @@ namespace RaftQoL.Ui
         internal static void Remove()
         {
             elements.Clear();
+            overlays.Clear();
             if (canvas != null) Object.Destroy(canvas.gameObject);
             canvas = null;
             font = null;
@@ -62,10 +65,17 @@ namespace RaftQoL.Ui
         internal static void Register(HudText element) => elements.Add(element);
         internal static void Unregister(HudText element) => elements.Remove(element);
 
+        internal static void RegisterOverlay(Action refresh)
+        {
+            if (!overlays.Contains(refresh)) overlays.Add(refresh);
+        }
+
+        internal static void UnregisterOverlay(Action refresh) => overlays.Remove(refresh);
+
         // Called from Runtime every frame.
         internal static void Update()
         {
-            if (elements.Count == 0)
+            if (elements.Count == 0 && overlays.Count == 0)
             {
                 if (canvas != null && canvas.enabled) canvas.enabled = false;
                 return;
@@ -80,6 +90,8 @@ namespace RaftQoL.Ui
             }
             foreach (var element in elements)
                 element.Refresh();
+            for (int i = 0; i < overlays.Count; i++)
+                overlays[i]();
         }
     }
 

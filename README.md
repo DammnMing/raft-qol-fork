@@ -10,6 +10,7 @@
 >
 > **本分支新增内容 / Changes in this fork：**
 > - 新增国际化（i18n）框架与简体中文汉化，默认跟随 Raft 游戏语言，并支持在游戏内 **QoL** 设置页顶部手动切换语言（跟随游戏 / English / 简体中文）。
+> - 新增联机「队友位置标记」功能（屏幕追踪悬浮标 + 视野外边缘方向箭头 + 实时距离，纯本地显示，支持在 **QoL** 设置页调节）。
 
 A fan-made quality-of-life mod for [Raft](https://store.steampowered.com/app/648800/Raft/). It makes everyday survival less tedious and leaves the game's balance and feel alone. Every feature can be switched on or off.
 
@@ -57,6 +58,7 @@ Use one loader at a time: RML's launcher removes BepInEx's `winhttp.dll` and `do
 | Look-at info | Tank levels, battery charge, fuel, cooking time left and chest fill under the crosshair | Vanilla+ | | Anyone |
 | Item details | Food, water, durability and cooking result in item descriptions | Vanilla+ | | Anyone |
 | Compass and raft marker | Your heading, the distance and direction to the raft when you are away from it, and to the island your receiver is tuned to | Vanilla+ | | Anyone |
+| Teammate markers | On-screen name and distance for remote teammates, with edge arrows when they are out of view | Vanilla+ | | Anyone |
 | Smarter inventory | Picked-up materials go to the backpack before the hotbar; the item in your hand is refilled when it runs out or breaks (from nearby chests too when you host) | Relaxed | | Anyone |
 | Keep inventory on death | Keep everything, or keep the hotbar and equipment | Relaxed | | Anyone |
 | Full refund | Removing built blocks gives back all materials (adjustable), foundation armor included | Relaxed | | Anyone |

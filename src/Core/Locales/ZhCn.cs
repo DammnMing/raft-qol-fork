@@ -90,6 +90,12 @@ namespace RaftQoL.Core.Locales
             { "setting.HUD.LookAtInfo.Info line Y", "注视信息 Y 坐标" },
             { "setting.HUD.LookAtInfo.Info line size", "注视信息字号" },
 
+            { "feature.PlayerMarkers.name", "队友位置标记" },
+            { "setting.HUD.PlayerMarkers.Show distance", "显示队友距离" },
+            { "setting.HUD.PlayerMarkers.Show off-screen arrows", "视野外显示边缘方向箭头" },
+            { "setting.HUD.PlayerMarkers.Minimum distance", "最小显示距离（米）" },
+            { "setting.HUD.PlayerMarkers.Font size", "标签字号" },
+
             // Inventory
             { "feature.KeepInventory.name", "死亡保留物品" },
             { "setting.Inventory.KeepInventory.Keep", "保留模式" },
@@ -178,6 +184,10 @@ namespace RaftQoL.Core.Locales
             { "lookat.slots", "已用 {0}/{1} 格" },
             { "lookat.slots_open", "已用 {0}/{1} 格（已打开）" },
             { "lookat.seconds", "{0}秒" },
+
+            // Teammate Markers
+            { "markers.teammate", "队友" },
+            { "markers.label_dist", "{0}  {1} 米" },
 
             // Toasts: RaftControls
             { "toast.engines.none", "木筏上没有引擎" },
