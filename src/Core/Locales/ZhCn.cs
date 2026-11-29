@@ -31,6 +31,9 @@ namespace RaftQoL.Core.Locales
             { "enum.Preset.Custom", "自定义" },
             { "enum.KeepMode.KeepAll", "保留全部物品" },
             { "enum.KeepMode.KeepHotbarAndEquipment", "仅保留快捷栏与装备" },
+            { "enum.DurabilityTier.Default", "默认 (1x)" },
+            { "enum.DurabilityTier.Double", "2 倍耐久" },
+            { "enum.DurabilityTier.Triple", "3 倍耐久" },
 
             // Keybind Modifiers
             { "modifier.LeftShift", "左Shift" },
@@ -108,6 +111,10 @@ namespace RaftQoL.Core.Locales
             { "setting.Inventory.SmartInventory.Chest range", "补货箱子范围（米）" },
 
             { "feature.SortInventory.name", "背包整理按钮" },
+
+            { "feature.Durability.name", "装备与工具耐久" },
+            { "setting.Inventory.Durability.Equipment durability", "装备耐久挡位" },
+            { "setting.Inventory.Durability.Tool durability", "工具耐久挡位" },
 
             // Raft
             { "feature.RaftControls.name", "木筏快捷操控" },

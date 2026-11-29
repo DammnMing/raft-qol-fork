@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.1.3, 2026-11-29
+
+### Added
+- **Equipment & tool durability (`Inventory.Durability`):** added separate 1x (`Default`), 2x (`Double`), and 3x (`Triple`) durability tiers for worn equipment and for tools/weapons/raft machine batteries (host setting applies to machines), using deterministic consumption scaling that preserves vanilla max durability and save compatibility.
+- **Empty-swing durability fix:** prevented durability loss when reeling in an empty hook or digging with a shovel outside a treasure point while the feature is enabled.
+
 ## 0.1.2, 2026-11-29
 
 ### Added
