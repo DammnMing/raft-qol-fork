@@ -29,6 +29,9 @@ namespace RaftQoL.Core
         private static bool subscribedI2;
         private static Font fallbackCjkFont;
         private static bool triedFallbackFont;
+        private static Font lastCheckedFont;
+        private static Font lastResolvedFont;
+        private static bool lastCheckedIsChinese;
 
         public static ConfigEntry<ModLanguage> Setting { get; private set; }
         public static event Action Changed;
@@ -62,6 +65,8 @@ namespace RaftQoL.Core
             Changed = null;
             fallbackCjkFont = null;
             triedFallbackFont = false;
+            lastCheckedFont = null;
+            lastResolvedFont = null;
         }
 
         private static void OnLanguageSettingChanged(object sender, EventArgs args) => Refresh(notify: true);
@@ -73,6 +78,8 @@ namespace RaftQoL.Core
             bool wantChinese = ResolveIsChinese();
             if (wantChinese == IsChinese) return;
             IsChinese = wantChinese;
+            lastCheckedFont = null;
+            lastResolvedFont = null;
             if (notify) Changed?.Invoke();
         }
 
@@ -150,22 +157,33 @@ namespace RaftQoL.Core
         internal static Font EnsureCjkFont(Font current)
         {
             if (!IsChinese || current == null) return current;
-            if (current.HasCharacter('中')) return current;
-            if (!triedFallbackFont)
+            if (current == lastCheckedFont && lastCheckedIsChinese == IsChinese)
+                return lastResolvedFont;
+
+            Font resolved = current;
+            if (!current.HasCharacter('中'))
             {
-                triedFallbackFont = true;
-                try
+                if (!triedFallbackFont)
                 {
-                    fallbackCjkFont = Font.CreateDynamicFontFromOSFont(CjkFontNames, 20);
+                    triedFallbackFont = true;
+                    try
+                    {
+                        fallbackCjkFont = Font.CreateDynamicFontFromOSFont(CjkFontNames, 20);
+                    }
+                    catch
+                    {
+                        fallbackCjkFont = null;
+                    }
+                    if (fallbackCjkFont == null)
+                        fallbackCjkFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
                 }
-                catch
-                {
-                    fallbackCjkFont = null;
-                }
-                if (fallbackCjkFont == null)
-                    fallbackCjkFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+                if (fallbackCjkFont != null) resolved = fallbackCjkFont;
             }
-            return fallbackCjkFont != null ? fallbackCjkFont : current;
+
+            lastCheckedFont = current;
+            lastResolvedFont = resolved;
+            lastCheckedIsChinese = IsChinese;
+            return resolved;
         }
     }
 }

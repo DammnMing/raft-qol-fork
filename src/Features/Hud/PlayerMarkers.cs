@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using RaftQoL.Core;
-using RaftQoL.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -23,13 +22,42 @@ namespace RaftQoL.Features.Hud
         private const float OnScreenMarginY = 0.06f;
         private const float EdgeMarginX = 0.03f;
         private const float EdgeMarginY = 0.05f;
+        private const float AnchorThresholdSqr = 0.00000025f;
 
         private static readonly Color OnScreenColor = new Color(0.75f, 0.96f, 1f, 0.95f);
         private static readonly Color OffScreenColor = new Color(1f, 0.92f, 0.55f, 0.95f);
 
-        private readonly Action refreshAction;
-        private readonly List<Text> pool = new List<Text>();
+        private enum ArrowDir
+        {
+            None,
+            Left,
+            Right,
+            Up,
+            Down,
+        }
 
+        private sealed class MarkerSlot
+        {
+            public Text Label;
+            public RectTransform Rect;
+            public bool Initialized;
+            public string LastName;
+            public int LastDistMeters;
+            public ArrowDir LastArrow;
+            public bool LastShowDist;
+            public bool LastChinese;
+            public int LastFontSize;
+            public Color LastColor;
+            public Vector2 LastAnchor;
+            public Vector2 LastPivot;
+            public TextAnchor LastAlignment;
+            public Font LastFont;
+        }
+
+        private readonly Action refreshAction;
+        private readonly List<MarkerSlot> pool = new List<MarkerSlot>();
+
+        private Camera cachedCamera;
         private ConfigEntry<bool> showDistance;
         private ConfigEntry<bool> showOffscreenArrows;
         private ConfigEntry<float> minDistance;
@@ -56,11 +84,13 @@ namespace RaftQoL.Features.Hud
         protected override void OnDisable()
         {
             Ui.Hud.UnregisterOverlay(refreshAction);
+            cachedCamera = null;
             ClearPool();
         }
 
         public override void OnWorldUnloaded()
         {
+            cachedCamera = null;
             HideUnused(0);
         }
 
@@ -72,9 +102,11 @@ namespace RaftQoL.Features.Hud
                 return;
             }
 
-            Camera camera = Camera.main;
+            if (cachedCamera == null || !cachedCamera.isActiveAndEnabled)
+                cachedCamera = Camera.main;
+
             Network_Player local = Game.LocalPlayer;
-            if (camera == null || local == null)
+            if (cachedCamera == null || local == null)
             {
                 HideUnused(0);
                 return;
@@ -93,6 +125,8 @@ namespace RaftQoL.Features.Hud
             float minDist = minDistance.Value;
             bool includeDist = showDistance.Value;
             bool allowOffscreen = showOffscreenArrows.Value;
+            bool isChinese = Locale.IsChinese;
+            Vector3 camPos = cachedCamera.transform.position;
 
             foreach (Network_Player player in network.remoteUsers.Values)
             {
@@ -102,15 +136,10 @@ namespace RaftQoL.Features.Hud
                     ? player.PlayerHeadBone.position + Vector3.up * 0.45f
                     : player.transform.position + Vector3.up * 2.0f;
 
-                float dist = Vector3.Distance(camera.transform.position, worldPos);
+                float dist = Vector3.Distance(camPos, worldPos);
                 if (dist < minDist) continue;
 
-                string playerName = GetPlayerName(player);
-                string baseText = includeDist
-                    ? Locale.F("markers.label_dist", "{0}  {1} m", playerName, Mathf.RoundToInt(dist))
-                    : playerName;
-
-                Vector3 vp = camera.WorldToViewportPoint(worldPos);
+                Vector3 vp = cachedCamera.WorldToViewportPoint(worldPos);
                 bool behind = vp.z < 0f;
                 bool onScreen = !behind
                     && vp.x >= OnScreenMarginX && vp.x <= 1f - OnScreenMarginX
@@ -119,7 +148,7 @@ namespace RaftQoL.Features.Hud
                 Vector2 anchor;
                 Vector2 pivot;
                 TextAnchor alignment;
-                string displayText;
+                ArrowDir arrow;
                 Color color;
 
                 if (onScreen)
@@ -127,7 +156,7 @@ namespace RaftQoL.Features.Hud
                     anchor = new Vector2(vp.x, vp.y);
                     pivot = new Vector2(0.5f, 0.5f);
                     alignment = TextAnchor.MiddleCenter;
-                    displayText = baseText;
+                    arrow = ArrowDir.None;
                     color = OnScreenColor;
                 }
                 else
@@ -149,45 +178,109 @@ namespace RaftQoL.Features.Hud
                     {
                         pivot = new Vector2(0f, 0.5f);
                         alignment = TextAnchor.MiddleLeft;
-                        displayText = "\u2190 " + baseText;
+                        arrow = ArrowDir.Left;
                     }
                     else if (anchor.x >= 1f - EdgeMarginX - 0.005f)
                     {
                         pivot = new Vector2(1f, 0.5f);
                         alignment = TextAnchor.MiddleRight;
-                        displayText = baseText + " \u2192";
+                        arrow = ArrowDir.Right;
                     }
                     else if (anchor.y >= 1f - EdgeMarginY - 0.005f)
                     {
                         pivot = new Vector2(0.5f, 1f);
                         alignment = TextAnchor.UpperCenter;
-                        displayText = "\u2191 " + baseText;
+                        arrow = ArrowDir.Up;
                     }
                     else
                     {
                         pivot = new Vector2(0.5f, 0f);
                         alignment = TextAnchor.LowerCenter;
-                        displayText = "\u2193 " + baseText;
+                        arrow = ArrowDir.Down;
                     }
                     color = OffScreenColor;
                 }
 
-                Text label = GetLabel(used++);
-                if (!label.gameObject.activeSelf) label.gameObject.SetActive(true);
-                label.text = displayText;
-                label.fontSize = size;
-                label.color = color;
-                label.alignment = alignment;
-                if (label.font != targetFont) label.font = targetFont;
+                string playerName = GetPlayerName(player);
+                int distMeters = Mathf.RoundToInt(dist);
 
-                RectTransform rect = label.rectTransform;
-                rect.anchorMin = anchor;
-                rect.anchorMax = anchor;
-                rect.pivot = pivot;
-                rect.anchoredPosition = Vector2.zero;
+                MarkerSlot slot = GetSlot(used++);
+                if (!slot.Label.gameObject.activeSelf)
+                    slot.Label.gameObject.SetActive(true);
+
+                if (!slot.Initialized
+                    || slot.LastName != playerName
+                    || slot.LastDistMeters != distMeters
+                    || slot.LastArrow != arrow
+                    || slot.LastShowDist != includeDist
+                    || slot.LastChinese != isChinese)
+                {
+                    slot.Label.text = FormatDisplayText(playerName, distMeters, includeDist, arrow);
+                    slot.LastName = playerName;
+                    slot.LastDistMeters = distMeters;
+                    slot.LastArrow = arrow;
+                    slot.LastShowDist = includeDist;
+                    slot.LastChinese = isChinese;
+                }
+
+                if (!slot.Initialized || slot.LastFontSize != size)
+                {
+                    slot.Label.fontSize = size;
+                    slot.LastFontSize = size;
+                }
+
+                if (!slot.Initialized || slot.LastColor != color)
+                {
+                    slot.Label.color = color;
+                    slot.LastColor = color;
+                }
+
+                if (!slot.Initialized || slot.LastAlignment != alignment)
+                {
+                    slot.Label.alignment = alignment;
+                    slot.LastAlignment = alignment;
+                }
+
+                if (!slot.Initialized || slot.LastFont != targetFont)
+                {
+                    if (slot.Label.font != targetFont) slot.Label.font = targetFont;
+                    slot.LastFont = targetFont;
+                }
+
+                if (!slot.Initialized || (slot.LastAnchor - anchor).sqrMagnitude > AnchorThresholdSqr)
+                {
+                    slot.Rect.anchorMin = anchor;
+                    slot.Rect.anchorMax = anchor;
+                    slot.Rect.anchoredPosition = Vector2.zero;
+                    slot.LastAnchor = anchor;
+                }
+
+                if (!slot.Initialized || slot.LastPivot != pivot)
+                {
+                    slot.Rect.pivot = pivot;
+                    slot.LastPivot = pivot;
+                }
+
+                slot.Initialized = true;
             }
 
             HideUnused(used);
+        }
+
+        private static string FormatDisplayText(string playerName, int distMeters, bool includeDist, ArrowDir arrow)
+        {
+            string baseText = includeDist
+                ? Locale.F("markers.label_dist", "{0}  {1} m", playerName, distMeters)
+                : playerName;
+
+            switch (arrow)
+            {
+                case ArrowDir.Left: return "\u2190 " + baseText;
+                case ArrowDir.Right: return baseText + " \u2192";
+                case ArrowDir.Up: return "\u2191 " + baseText;
+                case ArrowDir.Down: return "\u2193 " + baseText;
+                default: return baseText;
+            }
         }
 
         private static string GetPlayerName(Network_Player player)
@@ -202,14 +295,14 @@ namespace RaftQoL.Features.Hud
             return string.IsNullOrWhiteSpace(name) ? Locale.T("markers.teammate", "Teammate") : name.Trim();
         }
 
-        private Text GetLabel(int index)
+        private MarkerSlot GetSlot(int index)
         {
             while (pool.Count <= index)
-                pool.Add(CreateLabel());
+                pool.Add(CreateSlot());
             return pool[index];
         }
 
-        private static Text CreateLabel()
+        private static MarkerSlot CreateSlot()
         {
             var go = new GameObject("PlayerMarker", typeof(RectTransform));
             go.transform.SetParent(Ui.Hud.Canvas.transform, false);
@@ -220,15 +313,20 @@ namespace RaftQoL.Features.Hud
             text.rectTransform.sizeDelta = new Vector2(400f, 36f);
             var outline = go.AddComponent<Outline>();
             outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
-            return text;
+            return new MarkerSlot
+            {
+                Label = text,
+                Rect = text.rectTransform,
+            };
         }
 
         private void HideUnused(int startIndex)
         {
             for (int i = startIndex; i < pool.Count; i++)
             {
-                if (pool[i] != null && pool[i].gameObject.activeSelf)
-                    pool[i].gameObject.SetActive(false);
+                MarkerSlot slot = pool[i];
+                if (slot != null && slot.Label != null && slot.Label.gameObject.activeSelf)
+                    slot.Label.gameObject.SetActive(false);
             }
         }
 
@@ -236,7 +334,9 @@ namespace RaftQoL.Features.Hud
         {
             for (int i = 0; i < pool.Count; i++)
             {
-                if (pool[i] != null) Object.Destroy(pool[i].gameObject);
+                MarkerSlot slot = pool[i];
+                if (slot != null && slot.Label != null)
+                    Object.Destroy(slot.Label.gameObject);
             }
             pool.Clear();
         }

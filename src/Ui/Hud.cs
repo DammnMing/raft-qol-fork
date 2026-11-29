@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace RaftQoL.Ui
 {
@@ -103,6 +104,12 @@ namespace RaftQoL.Ui
         private readonly ConfigEntry<float> y;
         private readonly ConfigEntry<int> size;
         private Text text;
+        private bool initialized;
+        private string lastValue;
+        private int lastSize;
+        private Vector2 lastAnchor;
+        private TextAnchor lastAlignment;
+        private Font lastFont;
 
         public string Value { get; set; } = "";
 
@@ -121,6 +128,9 @@ namespace RaftQoL.Ui
             Hud.Unregister(this);
             if (text != null) Object.Destroy(text.gameObject);
             text = null;
+            initialized = false;
+            lastValue = null;
+            lastFont = null;
         }
 
         internal void Refresh()
@@ -129,14 +139,43 @@ namespace RaftQoL.Ui
             bool visible = show.Value && !string.IsNullOrEmpty(Value);
             if (text.gameObject.activeSelf != visible) text.gameObject.SetActive(visible);
             if (!visible) return;
-            text.text = Value;
-            text.fontSize = size.Value;
+
+            if (!initialized || lastValue != Value)
+            {
+                text.text = Value;
+                lastValue = Value;
+            }
+
+            int targetSize = size.Value;
+            if (!initialized || lastSize != targetSize)
+            {
+                text.fontSize = targetSize;
+                lastSize = targetSize;
+            }
+
             var anchor = new Vector2(x.Value, y.Value);
-            var rect = text.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
-            text.alignment = anchor.x < 0.34f ? TextAnchor.MiddleLeft : anchor.x > 0.66f ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter;
+            if (!initialized || lastAnchor != anchor)
+            {
+                var rect = text.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+                lastAnchor = anchor;
+            }
+
+            var alignment = anchor.x < 0.34f ? TextAnchor.MiddleLeft : anchor.x > 0.66f ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter;
+            if (!initialized || lastAlignment != alignment)
+            {
+                text.alignment = alignment;
+                lastAlignment = alignment;
+            }
+
             var targetFont = Core.Locale.EnsureCjkFont(Hud.Font);
-            if (text.font != targetFont) text.font = targetFont;
+            if (!initialized || lastFont != targetFont)
+            {
+                if (text.font != targetFont) text.font = targetFont;
+                lastFont = targetFont;
+            }
+
+            initialized = true;
         }
 
         private void Create()

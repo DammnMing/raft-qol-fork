@@ -2,7 +2,16 @@
 
 ## Unreleased
 
+## 0.1.2, 2026-11-29
+
 ### Added
+- **Internationalization (i18n) and Simplified Chinese:** added built-in i18n support (`Auto`, `English`, `ZhCn`), following Raft's in-game language by default with a live language dropdown in the **QoL** tab and dynamic CJK font fallback.
+- **Teammate markers (`HUD.PlayerMarkers`):** added local-only on-screen markers for remote teammates showing their name and distance, plus directional edge arrows when out of view, with settings for distance display, off-screen arrows, minimum hide distance, and font size.
+
+### Changed
+- **HUD & i18n performance:** cached CJK font checks in `Locale.EnsureCjkFont`, added dirty-checking in `HudText` to avoid redundant UGUI rebuilds, and pooled/cached `PlayerMarkers` labels with threshold-gated `RectTransform` updates for zero per-frame allocations when steady.
+
+### Unreleased from upstream
 - **Inventory sort button:** the inventory gets the same sort button as chests. It stacks and orders the items in your inventory and backpack; the hotbar and equipment stay as they are. On by default (Vanilla+), mouse and keyboard only, like the chest button.
 
 ## 0.1.1, 2026-11-03

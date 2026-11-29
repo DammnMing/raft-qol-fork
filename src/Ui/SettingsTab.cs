@@ -391,7 +391,11 @@ namespace RaftQoL.Ui
 
         private void Awake() => Locale.Changed += RelocalizeAll;
 
-        private void OnDestroy() => Locale.Changed -= RelocalizeAll;
+        public override void OnDestroy()
+        {
+            Locale.Changed -= RelocalizeAll;
+            base.OnDestroy();
+        }
 
         internal void Watch(ConfigEntryBase entry, Action refresh)
         {
