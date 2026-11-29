@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.7, 2026-11-29
+
+### Added
+- **Hunger & thirst bar colors (`HUD.StatusBarColors`):** colors the hunger and thirst bars by remaining level (`>60%` green, `30–60%` yellow, `15–30%` orange, `<=15%` red) with highlighted bonus bars (gold / cyan), restoring original colors when disabled.
+
+### Removed
+- **Decoupled navigation features (`HUD.Compass`, `HUD.PlayerMarkers`):** removed the built-in compass/raft marker and teammate markers to make room for the upcoming standalone map & navigation mod.
+
 ## 0.1.6, 2026-11-29
 
 ### Changed
@@ -37,6 +45,14 @@
 - **HUD & i18n performance:** cached CJK font checks in `Locale.EnsureCjkFont`, added dirty-checking in `HudText` to avoid redundant UGUI rebuilds, and pooled/cached `PlayerMarkers` labels with threshold-gated `RectTransform` updates for zero per-frame allocations when steady.
 
 ### Unreleased
+
+## 0.1.7, 2026-11-29
+
+### Added
+- **Hunger & thirst bar colors (`HUD.StatusBarColors`):** colors the hunger and thirst bars by remaining level (`>60%` green, `30–60%` yellow, `15–30%` orange, `<=15%` red) with highlighted bonus bars (gold / cyan), restoring original colors when disabled.
+
+### Removed
+- **Decoupled navigation features (`HUD.Compass`, `HUD.PlayerMarkers`):** removed the built-in compass/raft marker and teammate markers to make room for the upcoming standalone map & navigation mod.
 
 ## 0.1.6, 2026-11-29
 

@@ -10,15 +10,15 @@
 >
 > **本分支新增内容 / Changes in this fork：**
 > - 新增国际化（i18n）框架与简体中文汉化，默认跟随 Raft 游戏语言，并支持在游戏内 **更好的体验 / QoL+** 设置页顶部手动切换语言（跟随游戏 / English / 简体中文）。
-> - 新增联机「队友位置标记」功能（屏幕追踪悬浮标 + 视野外边缘方向箭头 + 实时距离，纯本地显示）。
 > - 新增「装备与工具耐久」功能（装备 / 工具与电池分开设置 1x / 2x / 3x 耐久挡位，并修复钩子空抛、铲子空挖误扣耐久）。
 > - 新增「饥饿与口渴消耗减缓」功能（支持默认 1x / 减缓 1.5 倍 / 减缓 2 倍，含额外加成条）。
 > - 优化联机体验：解锁客机使用附近箱子快捷制作/建造/G键快速堆叠/箱子补货，并支持同款 mod 客机自动同步房主玩法与平衡配置（离开房间自动还原本地配置）。
 > - 优化设置菜单与品牌标识：按使用频率重新排列功能分类并支持点击折叠/展开（默认全折叠），更名为 `Raft QoL Plus (更好的体验)` 并移除原版 `updateUrl` 防误更新。
+> - 新增「饥饿与口渴条变色」HUD 优化（绿/黄/橙/红四档状态色 + 加成条高亮），并解耦移除原罗盘与队友标点（交由独立地图 Mod 统一承担）。
 
 A fan-made quality-of-life mod for [Raft](https://store.steampowered.com/app/648800/Raft/). It makes everyday survival less tedious and leaves the game's balance and feel alone. Every feature can be switched on or off.
 
-> **Status: 0.1.6 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
+> **Status: 0.1.7 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
 
 ## Requirements
 - Raft 1.1 (Steam). Developed against build 22312909. A game update can break the mod until it is patched.
@@ -61,8 +61,7 @@ Use one loader at a time: RML's launcher removes BepInEx's `winhttp.dll` and `do
 | Steering wheel recenter | A released wheel turns back to straight; lock it with a key | Vanilla+ | U | Host |
 | Look-at info | Tank levels, battery charge, fuel, cooking time left and chest fill under the crosshair | Vanilla+ | | Anyone |
 | Item details | Food, water, durability and cooking result in item descriptions | Vanilla+ | | Anyone |
-| Compass and raft marker | Your heading, the distance and direction to the raft when you are away from it, and to the island your receiver is tuned to | Vanilla+ | | Anyone |
-| Teammate markers | On-screen name and distance for remote teammates, with edge arrows when they are out of view | Vanilla+ | | Anyone |
+| Hunger & thirst bar colors | Color hunger and thirst bars by remaining level (green / yellow / orange / red) with highlighted bonus bars | Vanilla+ | | Anyone |
 | Smarter inventory | Picked-up materials go to the backpack before the hotbar; the item in your hand is refilled when it runs out or breaks (from nearby chests too when you host) | Relaxed | | Anyone |
 | Keep inventory on death | Keep everything, or keep the hotbar and equipment | Relaxed | | Anyone |
 | Full refund | Removing built blocks gives back all materials (adjustable), foundation armor included | Relaxed | | Anyone |

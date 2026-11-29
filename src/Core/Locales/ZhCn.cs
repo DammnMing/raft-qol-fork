@@ -71,21 +71,6 @@ namespace RaftQoL.Core.Locales
             { "setting.Gathering.HookSpeed.Instant grab", "瞬间抓取漂浮物" },
 
             // HUD
-            { "feature.Compass.name", "罗盘与木筏标记" },
-            { "setting.HUD.Compass.Compass shown", "显示罗盘" },
-            { "setting.HUD.Compass.Compass X", "罗盘 X 坐标" },
-            { "setting.HUD.Compass.Compass Y", "罗盘 Y 坐标" },
-            { "setting.HUD.Compass.Compass size", "罗盘字号" },
-            { "setting.HUD.Compass.Raft marker shown", "显示木筏标记" },
-            { "setting.HUD.Compass.Raft marker X", "木筏标记 X 坐标" },
-            { "setting.HUD.Compass.Raft marker Y", "木筏标记 Y 坐标" },
-            { "setting.HUD.Compass.Raft marker size", "木筏标记字号" },
-            { "setting.HUD.Compass.Receiver destination shown", "显示接收器目标" },
-            { "setting.HUD.Compass.Receiver destination X", "接收器目标 X 坐标" },
-            { "setting.HUD.Compass.Receiver destination Y", "接收器目标 Y 坐标" },
-            { "setting.HUD.Compass.Receiver destination size", "接收器目标字号" },
-            { "setting.HUD.Compass.Away distance", "显示标记的离筏距离（米）" },
-
             { "feature.ItemTooltips.name", "物品详情增强" },
             { "setting.HUD.ItemTooltips.Food values", "显示饥饿与口渴恢复值" },
             { "setting.HUD.ItemTooltips.Durability", "显示工具/装备最大耐久" },
@@ -97,11 +82,7 @@ namespace RaftQoL.Core.Locales
             { "setting.HUD.LookAtInfo.Info line Y", "注视信息 Y 坐标" },
             { "setting.HUD.LookAtInfo.Info line size", "注视信息字号" },
 
-            { "feature.PlayerMarkers.name", "队友位置标记" },
-            { "setting.HUD.PlayerMarkers.Show distance", "显示队友距离" },
-            { "setting.HUD.PlayerMarkers.Show off-screen arrows", "视野外显示边缘方向箭头" },
-            { "setting.HUD.PlayerMarkers.Minimum distance", "最小显示距离（米）" },
-            { "setting.HUD.PlayerMarkers.Font size", "标签字号" },
+            { "feature.StatusBarColors.name", "饥饿与口渴条变色" },
 
             // Inventory
             { "feature.KeepInventory.name", "死亡保留物品" },
@@ -150,33 +131,6 @@ namespace RaftQoL.Core.Locales
             { "setting.Storage.QuickDeposit.Include hotbar", "同时存入快捷栏物品" },
             { "setting.Storage.QuickDeposit.Show summary", "显示存物统计提示" },
 
-            // Compass HUD
-            { "compass.dir.N", "北" },
-            { "compass.dir.NE", "东北" },
-            { "compass.dir.E", "东" },
-            { "compass.dir.SE", "东南" },
-            { "compass.dir.S", "南" },
-            { "compass.dir.SW", "西南" },
-            { "compass.dir.W", "西" },
-            { "compass.dir.NW", "西北" },
-            { "compass.ahead", "正前方" },
-            { "compass.behind", "正后方" },
-            { "compass.left", "左侧" },
-            { "compass.right", "右侧" },
-            { "compass.angle", "{0}° {1}" },
-            { "compass.raft", "木筏  {0} 米  {1}" },
-            { "compass.dest", "{0}  {1} 米  {2}" },
-
-            // Story Landmarks
-            { "landmark.Landmark_RadioTower", "无线电台" },
-            { "landmark.Landmark_Vasagatan", "瓦萨加坦号" },
-            { "landmark.Landmark_Balboa", "巴尔博亚岛" },
-            { "landmark.Landmark_Caravan", "大篷车镇" },
-            { "landmark.Landmark_Tangaroa", "坦加罗瓦号" },
-            { "landmark.Landmark_Varuna", "瓦鲁纳点" },
-            { "landmark.Landmark_Temperance", "节制站" },
-            { "landmark.Landmark_Utopia", "乌托邦" },
-
             // Item Tooltips
             { "tooltip.food", "饥饿 +{0}{1}" },
             { "tooltip.water", "口渴 +{0}{1}" },
@@ -199,10 +153,6 @@ namespace RaftQoL.Core.Locales
             { "lookat.slots", "已用 {0}/{1} 格" },
             { "lookat.slots_open", "已用 {0}/{1} 格（已打开）" },
             { "lookat.seconds", "{0}秒" },
-
-            // Teammate Markers
-            { "markers.teammate", "队友" },
-            { "markers.label_dist", "{0}  {1} 米" },
 
             // Toasts: RaftControls
             { "toast.engines.none", "木筏上没有引擎" },
