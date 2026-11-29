@@ -225,6 +225,9 @@ namespace RaftQoL.Core.Locales
             { "toast.deposit.host_only", "快速存物仅房主可用" },
             { "toast.deposit.done", "已将 {0} 个物品存入 {1} 个箱子" },
             { "toast.deposit.none", "附近箱子没有可存入的同类物品" },
+
+            // Toasts: HostConfigSync
+            { "toast.sync.applied", "已同步房主的 QoL 玩法配置" },
         };
     }
 }

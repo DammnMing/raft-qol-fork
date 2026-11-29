@@ -102,7 +102,7 @@ namespace RaftQoL.Features.Items
                 return;
             }
 
-            if (!refillFromChests.Value || !Raft_Network.IsHost) return;
+            if (!refillFromChests.Value) return;
             foreach (var chest in NearbyChests.Around(radius.Value))
             {
                 foreach (var source in chest.GetInventoryReference().allSlots)

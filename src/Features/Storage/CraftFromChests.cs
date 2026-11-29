@@ -14,8 +14,8 @@ namespace RaftQoL.Features.Storage
         public override string Id => "CraftFromChests";
         public override string Module => "Storage";
         public override string Name => "Craft from nearby chests";
-        public override string Description => "Crafting uses items from closed chests within range, after your inventory. Works when you host (or play alone).";
-        public override Authority Authority => Authority.Host;
+        public override string Description => "Crafting uses items from closed chests within range, after your inventory.";
+        public override Authority Authority => Authority.Local;
         public override bool InVanillaPlus => true;
 
         private static ConfigEntry<float> radius;
@@ -26,7 +26,7 @@ namespace RaftQoL.Features.Storage
         }
 
         private static bool Applies =>
-            Raft_Network.IsHost && Game.LocalPlayer != null &&
+            Game.LocalPlayer != null &&
             !GameModeValueManager.GetCurrentGameModeValue().playerSpecificVariables.unlimitedResources;
 
         private static readonly HashSet<BuildingUI_CostBox> craftingBoxes = new HashSet<BuildingUI_CostBox>();

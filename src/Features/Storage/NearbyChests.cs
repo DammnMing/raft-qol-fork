@@ -105,14 +105,17 @@ namespace RaftQoL.Features.Storage
             return total;
         }
 
-        // Host only: a closed chest's host copy is authoritative, so after changing it locally the host pushes the
-        // vanilla close snapshot. Clients apply it (SetSlotsFromRGD) and their CloseStorage returns false (not open).
+        // Host pushes the vanilla close snapshot to all peers; clients send the same snapshot to the host, which
+        // applies SetSlotsFromRGD and rebroadcasts it in StorageManager.Deserialize.
         public static void Push(Storage_Small chest)
         {
             var player = Game.LocalPlayer;
-            if (player == null || !Raft_Network.IsHost) return;
+            if (player == null) return;
             var message = new Message_Storage_Close(Messages.StorageManager_Close, player.StorageManager, chest);
-            player.Network.RPC(message, Target.Other, EP2PSend.k_EP2PSendReliable, NetworkChannel.Channel_Game);
+            if (Raft_Network.IsHost)
+                player.Network.RPC(message, Target.Other, EP2PSend.k_EP2PSendReliable, NetworkChannel.Channel_Game);
+            else
+                player.SendP2P(message, EP2PSend.k_EP2PSendReliable, NetworkChannel.Channel_Game);
         }
 
         public static void InvalidateCache() => cachedFrame = -1;

@@ -14,8 +14,8 @@ namespace RaftQoL.Features.Storage
         public override string Id => "QuickDeposit";
         public override string Module => "Storage";
         public override string Name => "Quick deposit";
-        public override string Description => "A key moves your items into nearby chests that already hold the same item. Works when you host (or play alone).";
-        public override Authority Authority => Authority.Host;
+        public override string Description => "A key moves your items into nearby chests that already hold the same item.";
+        public override Authority Authority => Authority.Local;
         public override bool InVanillaPlus => true;
 
         private ConfigEntry<KeyboardShortcut> key;
@@ -35,11 +35,6 @@ namespace RaftQoL.Features.Storage
         {
             NearbyChests.Track();
             if (!Game.Pressed(key)) return;
-            if (!Raft_Network.IsHost)
-            {
-                Toast.Show(Locale.T("toast.deposit.host_only", "Quick deposit works only when you host the world"));
-                return;
-            }
             Deposit();
         }
 

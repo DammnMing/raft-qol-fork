@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.5, 2026-11-29
+
+### Added
+- **Host-to-client gameplay config sync (`Core.HostConfigSync`):** clients running Raft QoL automatically handshake with a modded host to sync gameplay & balance settings for the session (preserving local language, keybinds, HUD layout, and toast preferences, and restoring local values when leaving the world).
+
+### Changed
+- **Client nearby-chest support:** unlocked `QuickDeposit`, `CraftFromChests`, `BuildFromChests`, and `SmartInventory` chest refills for multiplayer clients by sending vanilla `Message_Storage_Close` snapshots to the host (`NearbyChests.Push`).
+
 ## 0.1.4, 2026-11-29
 
 ### Added

@@ -21,6 +21,7 @@ namespace RaftQoL.Core
         internal static void Install(ConfigFile file, bool createNow = false)
         {
             config = file;
+            HostConfigSync.Init(file);
             SceneManager.sceneLoaded += OnSceneLoaded;
             if (createNow) Create();
         }
@@ -28,6 +29,7 @@ namespace RaftQoL.Core
         // For a loader that can unload the mod.
         internal static void Uninstall()
         {
+            HostConfigSync.Shutdown();
             SceneManager.sceneLoaded -= OnSceneLoaded;
             if (instance != null) Destroy(instance.gameObject);
             instance = null;
@@ -75,9 +77,19 @@ namespace RaftQoL.Core
                         feature.Fault(e, inWorld ? "loading the world" : "unloading the world");
                     }
                 }
-                if (inWorld) Game.RaiseWorldLoaded();
-                else Game.RaiseWorldUnloaded();
+                if (inWorld)
+                {
+                    HostConfigSync.OnWorldLoaded();
+                    Game.RaiseWorldLoaded();
+                }
+                else
+                {
+                    HostConfigSync.OnWorldUnloaded();
+                    Game.RaiseWorldUnloaded();
+                }
             }
+
+            HostConfigSync.Update();
 
             foreach (var feature in Feature.All)
             {

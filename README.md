@@ -13,10 +13,11 @@
 > - 新增联机「队友位置标记」功能（屏幕追踪悬浮标 + 视野外边缘方向箭头 + 实时距离，纯本地显示，支持在 **QoL** 设置页调节）。
 > - 新增「装备与工具耐久」功能（装备 / 工具与电池分开设置 1x / 2x / 3x 耐久挡位，并修复钩子空抛、铲子空挖误扣耐久）。
 > - 新增「饥饿与口渴消耗减缓」功能（支持默认 1x / 减缓 1.5 倍 / 减缓 2 倍，含额外加成条）。
+> - 优化联机体验：解锁客机使用附近箱子快捷制作/建造/G键快速堆叠/箱子补货，并支持同款 mod 客机自动同步房主玩法与平衡配置（离开房间自动还原本地配置）。
 
 A fan-made quality-of-life mod for [Raft](https://store.steampowered.com/app/648800/Raft/). It makes everyday survival less tedious and leaves the game's balance and feel alone. Every feature can be switched on or off.
 
-> **Status: 0.1.4 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
+> **Status: 0.1.5 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
 
 ## Requirements
 - Raft 1.1 (Steam). Developed against build 22312909. A game update can break the mod until it is patched.
@@ -48,9 +49,9 @@ Use one loader at a time: RML's launcher removes BepInEx's `winhttp.dll` and `do
 
 | Feature | What it does | Preset | Keys | Multiplayer |
 |---|---|---|---|---|
-| Craft from nearby chests | Crafting counts and uses items in closed chests within 20 m, after your inventory | Vanilla+ | | Host |
-| Build from nearby chests | Building, upgrading, repairing and reinforcing use items from nearby chests | Vanilla+ | | Host |
-| Quick deposit | Moves your items into nearby chests that already hold the same item. Tools, equipment and the hotbar stay with you | Vanilla+ | G | Host |
+| Craft from nearby chests | Crafting counts and uses items in closed chests within 20 m, after your inventory | Vanilla+ | | Anyone |
+| Build from nearby chests | Building, upgrading, repairing and reinforcing use items from nearby chests | Vanilla+ | | Anyone |
+| Quick deposit | Moves your items into nearby chests that already hold the same item. Tools, equipment and the hotbar stay with you | Vanilla+ | G | Anyone |
 | Inventory sort button | A sort button on your inventory, like the one on chests: stacks and orders the items in your inventory and backpack. The hotbar stays as it is | Vanilla+ | Click the button | Anyone |
 | Bulk craft | Shift-click Craft makes 5, Ctrl-click makes as many as you can | Vanilla+ | Shift / Ctrl + click | Anyone |
 | Hold to fill | Hold Interact on tanks, grills, smelters, purifiers and cooking pots to keep adding or collecting | Vanilla+ | Hold E | Host |
