@@ -8,7 +8,7 @@ namespace RaftQoL.Core.Locales
         internal static readonly Dictionary<string, string> Strings = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             // Settings Tab & General
-            { "ui.tab", "便捷功能" },
+            { "ui.tab", "更好的体验" },
             { "setting.General.Language", "语言" },
             { "setting.General.Preset", "预设方案" },
             { "setting.Range", "检索范围（米）" },

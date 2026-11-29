@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Raft QoL for RaftModLoader (RML). Same source as the BepInEx plugin (../src), with small stand-ins for the
+    Raft QoL Plus for RaftModLoader (RML). Same source as the BepInEx plugin (../src), with small stand-ins for the
     BepInEx config and logging types (Shims/) and RML's own Harmony. RML compiles a mod's .cs files itself, so the
     .rmod carries source, not a DLL: `dotnet build rml -c Release` compiles the same files here as a check (C# 7.3,
-    RML's references) and packs them with modinfo.json, icon and banner into ../releases/RaftQoL-<version>.rmod.
-    A Debug build adds the dev rig and writes bin/Debug/RaftQoL-<version>-debug.rmod, for testing only.
+    RML's references) and packs them with modinfo.json, icon and banner into ../releases/RaftQoLPlus-<version>.rmod.
+    A Debug build adds the dev rig and writes bin/Debug/RaftQoLPlus-<version>-debug.rmod, for testing only.
   -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
@@ -71,9 +71,9 @@
       <ModInfoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)modinfo.json'))</ModInfoText>
       <ModInfoVersion>$([System.Text.RegularExpressions.Regex]::Match($(ModInfoText), '"version": "([^"]+)"').Groups[1].Value)</ModInfoVersion>
       <RmodStage>$(IntermediateOutputPath)rmod/</RmodStage>
-      <RmodPath>$(RepoRoot)/releases/RaftQoL-$(ModVersion).rmod</RmodPath>
+      <RmodPath>$(RepoRoot)/releases/RaftQoLPlus-$(ModVersion).rmod</RmodPath>
       <!-- Debug packages (with the dev rig) stay out of releases/. -->
-      <RmodPath Condition="'$(Configuration)' == 'Debug'">$(TargetDir)RaftQoL-$(ModVersion)-debug.rmod</RmodPath>
+      <RmodPath Condition="'$(Configuration)' == 'Debug'">$(TargetDir)RaftQoLPlus-$(ModVersion)-debug.rmod</RmodPath>
     </PropertyGroup>
     <Error Condition="'$(ModInfoVersion)' != '$(ModVersion)'" Text="modinfo.json version $(ModInfoVersion) differs from Plugin.Version $(ModVersion)." />
     <RemoveDir Directories="$(RmodStage)" />
@@ -85,6 +85,6 @@
     <Copy SourceFiles="$(RepoRoot)/art/banner/banner-660x200.png" DestinationFiles="$(RmodStage)banner.png" />
     <MakeDir Directories="$(RepoRoot)/releases" />
     <ZipDirectory SourceDirectory="$(RmodStage)" DestinationFile="$(RmodPath)" Overwrite="true" />
-    <Message Importance="high" Text="RaftQoL (RML) -> $(RmodPath)" />
+    <Message Importance="high" Text="RaftQoLPlus (RML) -> $(RmodPath)" />
   </Target>
 </Project>

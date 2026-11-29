@@ -18,6 +18,9 @@ namespace RaftQoL.Ui
     {
         private const float RowHeight = 56.8f;
         private const int TabIndex = 4;
+        private static readonly string[] ModuleOrder = { "Storage", "Inventory", "Crafting", "Survival", "Gathering", "Raft", "HUD", "Dev" };
+        // Collapsed by default; remembers expanded categories within the current session.
+        private static readonly HashSet<string> expandedModules = new HashSet<string>(StringComparer.Ordinal);
 
         private static Settings builtFor;
         // What Build added to the vanilla window, so Remove can take it out again.
@@ -122,9 +125,11 @@ namespace RaftQoL.Ui
                 box = panel.AddComponent<QoLSettingsBox>();
                 box.gamepadObjects = Array.Empty<GameObject>();
                 box.keyboardObjects = Array.Empty<GameObject>();
+                box.ContentRect = content as RectTransform;
 
                 AddRows();
-                ChainNavigation();
+                box.AllSelectables.AddRange(selectables);
+                box.RebuildNavigation();
 
                 panel.transform.SetParent(tabContent, false);
                 panel.SetActive(false);
@@ -139,23 +144,43 @@ namespace RaftQoL.Ui
                 Plugin.Log.LogInfo($"QoL settings tab added ({content.childCount} rows)");
             }
 
+            private static int ModuleSortIndex(string module)
+            {
+                int idx = Array.IndexOf(ModuleOrder, module);
+                return idx >= 0 ? idx : int.MaxValue;
+            }
+
             private void AddRows()
             {
                 AddDropdown(() => Locale.SettingLabel("General", "Language"), Locale.Setting, indent: false, "Dropdown Language");
                 AddDropdown(() => Locale.SettingLabel("General", "Preset"), Presets.Active, indent: false, "Dropdown Preset");
-                foreach (var module in Feature.All.GroupBy(f => f.Module))
+                var groups = Feature.All
+                    .GroupBy(f => f.Module)
+                    .OrderBy(g => ModuleSortIndex(g.Key))
+                    .ThenBy(g => g.Key, StringComparer.Ordinal);
+
+                foreach (var module in groups)
                 {
-                    AddHeader(module.Key);
+                    string moduleKey = module.Key;
+                    var moduleRows = new List<GameObject>();
+                    AddHeader(moduleKey, moduleRows);
                     foreach (var feature in module)
                     {
-                        AddToggle(() => Locale.FeatureName(feature), feature.Enabled, indent: false, "Toggle " + feature.Name);
+                        moduleRows.Add(AddToggle(() => Locale.FeatureName(feature), feature.Enabled, indent: false, "Toggle " + feature.Name));
                         foreach (var entry in Plugin.ModConfig.Where(e => e.Key.Section == feature.Section && e.Value != feature.Enabled))
-                            AddSetting(entry.Value);
+                        {
+                            var row = AddSetting(entry.Value);
+                            if (row != null) moduleRows.Add(row);
+                        }
                     }
+
+                    bool expanded = expandedModules.Contains(moduleKey);
+                    for (int i = 0; i < moduleRows.Count; i++)
+                        moduleRows[i].SetActive(expanded);
                 }
             }
 
-            private void AddSetting(ConfigEntryBase entry)
+            private GameObject AddSetting(ConfigEntryBase entry)
             {
                 string key = entry.Definition.Key;
                 string section = entry.Definition.Section;
@@ -163,21 +188,17 @@ namespace RaftQoL.Ui
                 switch (entry)
                 {
                     case ConfigEntry<bool> b:
-                        AddToggle(getLabel, b, indent: true, "Toggle " + key);
-                        break;
+                        return AddToggle(getLabel, b, indent: true, "Toggle " + key);
                     case ConfigEntry<KeyboardShortcut> k:
-                        AddKeybind(getLabel, k, key);
-                        break;
+                        return AddKeybind(getLabel, k, key);
                     case ConfigEntry<int> _ when entry.Description.AcceptableValues != null:
                     case ConfigEntry<float> _ when entry.Description.AcceptableValues != null:
-                        AddSlider(getLabel, entry, key);
-                        break;
+                        return AddSlider(getLabel, entry, key);
                     default:
                         if (entry.SettingType.IsEnum)
-                            AddDropdown(getLabel, entry, indent: true, "Dropdown " + key);
-                        else
-                            Plugin.Log.LogWarning($"No settings row for [{section}] {key} ({entry.SettingType.Name}); edit it in raft-qol.cfg");
-                        break;
+                            return AddDropdown(getLabel, entry, indent: true, "Dropdown " + key);
+                        Plugin.Log.LogWarning($"No settings row for [{section}] {key} ({entry.SettingType.Name}); edit it in raft-qol.cfg");
+                        return null;
                 }
             }
 
@@ -192,25 +213,62 @@ namespace RaftQoL.Ui
                 return row;
             }
 
-            private void AddHeader(string title)
+            private void AddHeader(string moduleKey, List<GameObject> moduleRows)
             {
-                var row = Row(toggleTemplate, "Header " + title, "Text",
-                    () => Locale.IsChinese ? Locale.Module(title) : title.ToUpperInvariant());
+                Func<string> getHeaderLabel = () =>
+                {
+                    string arrow = expandedModules.Contains(moduleKey) ? "▼ " : "▶ ";
+                    string title = Locale.IsChinese ? Locale.Module(moduleKey) : moduleKey.ToUpperInvariant();
+                    return arrow + title;
+                };
+                var row = Row(toggleTemplate, "Header " + moduleKey, "Text", getHeaderLabel);
                 row.transform.Find("Toggle").gameObject.SetActive(false);
+                var labelText = row.transform.Find("Text").GetComponent<Text>();
                 var image = row.GetComponent<Image>();
                 image.color = new Color(image.color.r * 0.6f, image.color.g * 0.6f, image.color.b * 0.6f, image.color.a);
+                image.raycastTarget = true;
+
+                var button = row.GetComponent<Button>() ?? row.AddComponent<Button>();
+                button.targetGraphic = image;
+                button.transition = Selectable.Transition.ColorTint;
+                button.colors = new ColorBlock
+                {
+                    normalColor = Color.white,
+                    highlightedColor = new Color(1.2f, 1.2f, 1.2f, 1f),
+                    pressedColor = new Color(0.85f, 0.85f, 0.85f, 1f),
+                    selectedColor = new Color(1.15f, 1.15f, 1.15f, 1f),
+                    disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.6f),
+                    colorMultiplier = 1f,
+                    fadeDuration = 0.08f,
+                };
+                Clean(button);
+                button.onClick.AddListener(() =>
+                {
+                    bool expanded = !expandedModules.Contains(moduleKey);
+                    if (expanded) expandedModules.Add(moduleKey);
+                    else expandedModules.Remove(moduleKey);
+
+                    for (int i = 0; i < moduleRows.Count; i++)
+                        moduleRows[i].SetActive(expanded);
+
+                    SetLabel(labelText, getHeaderLabel());
+                    box.RebuildNavigation();
+                    if (box.ContentRect != null)
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(box.ContentRect);
+                });
             }
 
-            private void AddToggle(Func<string> getLabel, ConfigEntry<bool> entry, bool indent, string rowName)
+            private GameObject AddToggle(Func<string> getLabel, ConfigEntry<bool> entry, bool indent, string rowName)
             {
                 var row = Row(toggleTemplate, rowName, "Text", () => Indent(getLabel(), indent));
                 var toggle = row.transform.Find("Toggle").GetComponent<Toggle>();
                 toggle.onValueChanged = new Toggle.ToggleEvent();
                 Track(toggle, () => toggle.SetIsOnWithoutNotify(entry.Value), entry);
                 toggle.onValueChanged.AddListener(v => entry.Value = v);
+                return row;
             }
 
-            private void AddSlider(Func<string> getLabel, ConfigEntryBase entry, string key)
+            private GameObject AddSlider(Func<string> getLabel, ConfigEntryBase entry, string key)
             {
                 var row = Row(sliderTemplate, "Slider " + key, "Text", () => Indent(getLabel(), true));
                 var uiSlider = row.GetComponent<UISlider>();
@@ -226,9 +284,10 @@ namespace RaftQoL.Ui
                 slider.maxValue = Convert.ToSingle(range.GetType().GetProperty("MaxValue").GetValue(range));
                 Track(slider, () => slider.SetValueWithoutNotify(Convert.ToSingle(entry.BoxedValue)), entry);
                 slider.onValueChanged.AddListener(v => entry.BoxedValue = whole ? Mathf.RoundToInt(v) : (object)(float)Math.Round(v, 2));
+                return row;
             }
 
-            private void AddDropdown(Func<string> getLabel, ConfigEntryBase entry, bool indent, string rowName)
+            private GameObject AddDropdown(Func<string> getLabel, ConfigEntryBase entry, bool indent, string rowName)
             {
                 var row = Row(dropdownTemplate, rowName, "Text", () => Indent(getLabel(), indent));
                 foreach (var c in row.GetComponentsInChildren<LocalizeDropdownSemih>(true)) Object.DestroyImmediate(c);
@@ -250,9 +309,10 @@ namespace RaftQoL.Ui
                 box.Relocalizes.Add(relocalizeOptions);
                 Track(dropdown, () => dropdown.SetValueWithoutNotify(values.IndexOf(entry.BoxedValue)), entry);
                 dropdown.onValueChanged.AddListener(i => entry.BoxedValue = values[i]);
+                return row;
             }
 
-            private void AddKeybind(Func<string> getLabel, ConfigEntry<KeyboardShortcut> entry, string key)
+            private GameObject AddKeybind(Func<string> getLabel, ConfigEntry<KeyboardShortcut> entry, string key)
             {
                 var modifiers = entry.Value.Modifiers.ToArray();
                 Func<string> fullLabel = () =>
@@ -273,11 +333,13 @@ namespace RaftQoL.Ui
                 // KeybindInterface rebinds in place; copy the result back while the tab is open (modifiers are kept).
                 box.Polls.Add(() =>
                 {
+                    if (row == null || !row.activeInHierarchy) return;
                     if (KeybindInterface.AssigningKey || keybind.Keybind.MainKey == entry.Value.MainKey) return;
                     entry.Value = new KeyboardShortcut(keybind.Keybind.MainKey, entry.Value.Modifiers.ToArray());
                 });
                 box.Refreshes.Add(refresh);
                 selectables.Add(keybind.mainKey.button);
+                return row;
             }
 
             // Shows the entry's value now, whenever it changes elsewhere (presets, config reload), and on every open.
@@ -309,20 +371,6 @@ namespace RaftQoL.Ui
                 trigger.triggers.Add(entry);
             }
 
-            private void ChainNavigation()
-            {
-                for (int i = 0; i < selectables.Count; i++)
-                {
-                    selectables[i].navigation = new Navigation
-                    {
-                        mode = Navigation.Mode.Explicit,
-                        selectOnUp = i > 0 ? selectables[i - 1] : null,
-                        selectOnDown = i < selectables.Count - 1 ? selectables[i + 1] : null,
-                    };
-                }
-                box.First = selectables.FirstOrDefault();
-            }
-
             private void AddTabButton(GameObject panel)
             {
                 var container = Find(settings.optionsCanvas.transform, "TabContainer");
@@ -333,7 +381,10 @@ namespace RaftQoL.Ui
                 tabButton.tabIndex = TabIndex;
                 tabButton.tab = panel;
                 tabButton.tabConsole = null;
-                Action relocalizeTab = () => SetLabel(tabButton.text, Locale.T("ui.tab", "QoL"));
+                tabButton.text.resizeTextForBestFit = true;
+                tabButton.text.resizeTextMinSize = 12;
+                tabButton.text.resizeTextMaxSize = Math.Max(12, tabButton.text.fontSize);
+                Action relocalizeTab = () => SetLabel(tabButton.text, Locale.T("ui.tab", "QoL+"));
                 relocalizeTab();
                 box.Relocalizes.Add(relocalizeTab);
                 tabButton.OnPointerExit(forceExit: true);
@@ -386,6 +437,8 @@ namespace RaftQoL.Ui
         internal readonly List<Action> Refreshes = new List<Action>();
         internal readonly List<Action> Relocalizes = new List<Action>();
         internal readonly List<Action> Polls = new List<Action>();
+        internal readonly List<Selectable> AllSelectables = new List<Selectable>();
+        internal RectTransform ContentRect;
         internal Selectable First;
         private readonly Dictionary<ConfigEntryBase, List<Action>> watched = new Dictionary<ConfigEntryBase, List<Action>>();
 
@@ -420,7 +473,24 @@ namespace RaftQoL.Ui
         {
             RelocalizeAll();
             RefreshAll();
+            RebuildNavigation();
+            if (ContentRect != null) LayoutRebuilder.ForceRebuildLayoutImmediate(ContentRect);
             SetFocus(SimpleMonoBehaviourSingleton<CustomInputConfig>.Instance.Gamepad);
+        }
+
+        internal void RebuildNavigation()
+        {
+            var visible = AllSelectables.Where(s => s != null && s.gameObject.activeInHierarchy).ToList();
+            for (int i = 0; i < visible.Count; i++)
+            {
+                visible[i].navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = i > 0 ? visible[i - 1] : null,
+                    selectOnDown = i < visible.Count - 1 ? visible[i + 1] : null,
+                };
+            }
+            First = visible.FirstOrDefault();
         }
 
         public override void SetFocus(bool gamepad)

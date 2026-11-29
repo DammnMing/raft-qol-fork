@@ -7,8 +7,8 @@ namespace RaftQoL
     public partial class Plugin
     {
         public const string Guid = "raft-qol";
-        public const string Name = "Raft QoL";
-        public const string Version = "0.1.5";
+        public const string Name = "Raft QoL Plus";
+        public const string Version = "0.1.6";
 
         internal static ManualLogSource Log;
         // Outlives the loader's entry object (see Plugin.cs).

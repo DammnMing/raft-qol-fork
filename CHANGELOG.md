@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.1.6, 2026-11-29
+
+### Changed
+- **Rebranded fork identity:** renamed display title to `Raft QoL Plus (更好的体验)` and RML package output to `RaftQoLPlus-<version>.rmod`, preserving `red-socket` attribution and `raft-qol` config/slug compatibility while removing the upstream `updateUrl` to avoid accidental overwrites.
+- **Categorized & collapsible settings menu (`Ui.SettingsTab`):** sorted modules by usage frequency (`Storage`, `Inventory`, `Crafting`, `Survival`, `Gathering`, `Raft`, `HUD`, `Dev`) and made every category header clickable to expand/collapse its rows (all collapsed by default, remembering state per session).
+
 ## 0.1.5, 2026-11-29
 
 ### Added
@@ -30,7 +36,13 @@
 ### Changed
 - **HUD & i18n performance:** cached CJK font checks in `Locale.EnsureCjkFont`, added dirty-checking in `HudText` to avoid redundant UGUI rebuilds, and pooled/cached `PlayerMarkers` labels with threshold-gated `RectTransform` updates for zero per-frame allocations when steady.
 
-### Unreleased from upstream
+### Unreleased
+
+## 0.1.6, 2026-11-29
+
+### Changed
+- **Rebranded fork identity:** renamed display title to `Raft QoL Plus (更好的体验)` and RML package output to `RaftQoLPlus-<version>.rmod`, preserving `red-socket` attribution and `raft-qol` config/slug compatibility while removing the upstream `updateUrl` to avoid accidental overwrites.
+- **Categorized & collapsible settings menu (`Ui.SettingsTab`):** sorted modules by usage frequency (`Storage`, `Inventory`, `Crafting`, `Survival`, `Gathering`, `Raft`, `HUD`, `Dev`) and made every category header clickable to expand/collapse its rows (all collapsed by default, remembering state per session). from upstream
 - **Inventory sort button:** the inventory gets the same sort button as chests. It stacks and orders the items in your inventory and backpack; the hotbar and equipment stay as they are. On by default (Vanilla+), mouse and keyboard only, like the chest button.
 
 ## 0.1.1, 2026-11-03

@@ -1,6 +1,6 @@
 <p align="center"><img src="art/logo/raft-qol-logo-dark.png" alt="Raft QoL" width="420"></p>
 
-# Raft QoL
+# Raft QoL Plus (更好的体验)
 
 > **二次开发说明 / Fork Notice**
 >
@@ -9,15 +9,16 @@
 > This repository is a fork and derivative work based on [red-socket/raft-qol](https://github.com/red-socket/raft-qol) by `red-socket`, licensed under [GNU GPL v3.0](LICENSE).
 >
 > **本分支新增内容 / Changes in this fork：**
-> - 新增国际化（i18n）框架与简体中文汉化，默认跟随 Raft 游戏语言，并支持在游戏内 **QoL** 设置页顶部手动切换语言（跟随游戏 / English / 简体中文）。
-> - 新增联机「队友位置标记」功能（屏幕追踪悬浮标 + 视野外边缘方向箭头 + 实时距离，纯本地显示，支持在 **QoL** 设置页调节）。
+> - 新增国际化（i18n）框架与简体中文汉化，默认跟随 Raft 游戏语言，并支持在游戏内 **更好的体验 / QoL+** 设置页顶部手动切换语言（跟随游戏 / English / 简体中文）。
+> - 新增联机「队友位置标记」功能（屏幕追踪悬浮标 + 视野外边缘方向箭头 + 实时距离，纯本地显示）。
 > - 新增「装备与工具耐久」功能（装备 / 工具与电池分开设置 1x / 2x / 3x 耐久挡位，并修复钩子空抛、铲子空挖误扣耐久）。
 > - 新增「饥饿与口渴消耗减缓」功能（支持默认 1x / 减缓 1.5 倍 / 减缓 2 倍，含额外加成条）。
 > - 优化联机体验：解锁客机使用附近箱子快捷制作/建造/G键快速堆叠/箱子补货，并支持同款 mod 客机自动同步房主玩法与平衡配置（离开房间自动还原本地配置）。
+> - 优化设置菜单与品牌标识：按使用频率重新排列功能分类并支持点击折叠/展开（默认全折叠），更名为 `Raft QoL Plus (更好的体验)` 并移除原版 `updateUrl` 防误更新。
 
 A fan-made quality-of-life mod for [Raft](https://store.steampowered.com/app/648800/Raft/). It makes everyday survival less tedious and leaves the game's balance and feel alone. Every feature can be switched on or off.
 
-> **Status: 0.1.5 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
+> **Status: 0.1.6 beta.** Tested in single-player and when hosting. Playing together with other players has not been tested yet; see [Known limitations](#known-limitations).
 
 ## Requirements
 - Raft 1.1 (Steam). Developed against build 22312909. A game update can break the mod until it is patched.
@@ -32,9 +33,9 @@ A fan-made quality-of-life mod for [Raft](https://store.steampowered.com/app/648
 4. Start the game. Settings are in the **QoL** tab of Raft's Settings window (main menu or pause menu). They are stored in `BepInEx/config/raft-qol.cfg`, and edits to that file apply while the game runs.
 
 ### With Raft Mod Loader
-1. Install it from [RaftModding](https://www.raftmodding.com/mods/raft-qol), or put `RaftQoL-<version>.rmod` into the `mods` folder in the Raft game folder.
-2. Start Raft through the RML launcher, press **F9**, select **Raft QoL** and click **Load selected mods**. To load it every time, open its info panel and tick **Load this mod at startup**.
-3. Settings are in the same **QoL** tab and are stored in `mods/ModData/raft-qol/raft-qol.cfg`. The mod can be unloaded and loaded again from RML's mod manager without restarting the game.
+1. Put `RaftQoLPlus-<version>.rmod` into the `mods` folder in the Raft game folder.
+2. Start Raft through the RML launcher, press **F9**, select **Raft QoL Plus (更好的体验)** and click **Load selected mods**. To load it every time, open its info panel and tick **Load this mod at startup**.
+3. Settings are in the **更好的体验 / QoL+** tab and are stored in `mods/ModData/raft-qol/raft-qol.cfg`. The mod can be unloaded and loaded again from RML's mod manager without restarting the game.
 
 Use one loader at a time: RML's launcher removes BepInEx's `winhttp.dll` and `doorstop_config.ini` from the game folder.
 
